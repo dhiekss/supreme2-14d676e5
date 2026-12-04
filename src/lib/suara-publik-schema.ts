@@ -13,5 +13,5 @@ export const voiceSchema = z.object({
   isi: z.string().trim().min(10, "Isi minimal 10 karakter").max(5000),
   website: z.string().max(0, "Pengiriman tidak valid").default(""),
 }).refine((v) => v.anonim || v.nama.length > 0, { message: "Isi nama atau pilih anonim", path: ["nama"] });
-export const tokenSchema = z.object({ token: z.string().trim().toLowerCase().regex(/^[a-f0-9]{32}$/, "Token harus terdiri dari 32 karakter") });
+export const tokenSchema = z.object({ token: z.string().trim().toUpperCase().regex(/^(?:[A-Z0-9]{6}|[A-F0-9]{32})$/, "Token harus terdiri dari 6 karakter").transform((value) => value.length === 32 ? value.toLowerCase() : value) });
 export const moderationSchema = z.object({ id: z.string().uuid(), status: z.enum(VOICE_STATUSES), tanggapan: z.string().trim().max(5000), published: z.boolean() });

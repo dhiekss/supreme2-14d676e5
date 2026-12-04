@@ -20,3 +20,5 @@ Use Agenda Guru's authenticated teacher and daily schedule reads for PJJ class s
 
 Use narrowly projected database RPCs with the anonymous client for public voice submission, secret-token status lookup, and admin-approved publication; never grant anonymous table reads or expose sender identity and tokens in the public catalog.
 Moderate public voices only through authenticated admin-checked server functions and admin-only RLS; publication is separate from follow-up status so responding does not automatically expose a submission.
+Generate new public-voice receipt codes in the database with cryptographic randomness, a unique short-code index, and collision retries; preserve legacy token lookup so existing receipts remain valid.
+Render downloadable receipt PNGs locally in the browser using semantic theme colors; tokens must not be sent to external image services.

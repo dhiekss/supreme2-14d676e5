@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Buat token Suara Publik unik 6 karakter serta gambar PNG yang dapat diunduh; 8 tes lulus, pengiriman anonim, unduhan PNG, cek status setelah muat ulang, dan tampilan ponsel teruji
+
 - [x] Aktifkan Suara Publik tanpa login: formulir, token cek status, dan aspirasi terpublikasi
 - [x] Tambahkan pengelolaan tanggapan, status, dan publikasi khusus admin
 - [x] Uji pengiriman anonim, cek token, tanggapan admin, publikasi, 7 aturan isian, dan tampilan ponsel
