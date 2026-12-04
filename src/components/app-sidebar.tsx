@@ -76,7 +76,10 @@ export function AppSidebar() {
   });
   const nodes: ResolvedNode[] = resolveLayout(layoutRes?.layout ?? null).filter(
     (n) => !n.hidden,
-  );
+  ).map((n) => n.kind === "group" ? {
+    ...n,
+    children: n.children.filter((child) => child.id !== "suara-publik-admin" || profile?.roles.some((role) => role === "admin" || role === "superadmin")),
+  } : n).filter((n) => n.kind === "group" || n.id !== "suara-publik-admin" || profile?.roles.some((role) => role === "admin" || role === "superadmin"));
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
