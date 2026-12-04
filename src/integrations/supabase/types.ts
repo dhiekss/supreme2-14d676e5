@@ -26,6 +26,7 @@ export type Database = {
           user_full_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           created_at?: string | null
@@ -57,6 +58,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -78,6 +80,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -99,6 +102,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -122,6 +126,7 @@ export type Database = {
           updated_at: string | null
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -148,6 +153,7 @@ export type Database = {
           status: string | null
           student_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attendance_record_id?: string | null
           created_at?: string | null
@@ -174,6 +180,7 @@ export type Database = {
           rombel_id: string | null
           semester_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -212,6 +219,7 @@ export type Database = {
           student_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           alasan?: string | null
           approved_at?: string | null
@@ -262,6 +270,7 @@ export type Database = {
           status: string | null
           tables_included: Json | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -314,6 +323,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           analisis_cp_atp_link?: string | null
           atp_link?: string | null
@@ -371,6 +381,7 @@ export type Database = {
           id: string
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           book_id?: string | null
@@ -404,6 +415,7 @@ export type Database = {
           tanggal_peminjaman: string | null
           tanggal_pengembalian: string | null
         }
+        ComputedFields: never
         Insert: {
           book_copy_ids?: Json | null
           book_ids?: Json | null
@@ -446,6 +458,7 @@ export type Database = {
           penulis: string | null
           tahun_pengadaan: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -486,6 +499,7 @@ export type Database = {
           status_kepegawaian: string | null
           ttd_spesimen_path: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -542,6 +556,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           alasan?: string | null
           approved_at?: string | null
@@ -586,6 +601,7 @@ export type Database = {
           rombel_id: string | null
           tanggal: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           deskripsi_tugas?: string | null
@@ -620,6 +636,7 @@ export type Database = {
           tanggal: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -651,6 +668,7 @@ export type Database = {
           jam_selesai: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -688,6 +706,7 @@ export type Database = {
           rombel_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -746,6 +765,7 @@ export type Database = {
           tujuan_pembelajaran_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -802,6 +822,7 @@ export type Database = {
           status: string | null
           student_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -831,7 +852,7 @@ export type Database = {
           jam_list: number[]
           jam_mulai: number | null
           jam_selesai: number | null
-          jam_status: Json
+          jam_status: NonNullable<Json>
           jumlah_alpa: number
           jumlah_hadir: number
           jumlah_izin: number
@@ -844,6 +865,7 @@ export type Database = {
           ttd_path: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capaian_pembelajaran?: string | null
           catatan?: string | null
@@ -856,7 +878,7 @@ export type Database = {
           jam_list?: number[]
           jam_mulai?: number | null
           jam_selesai?: number | null
-          jam_status?: Json
+          jam_status?: NonNullable<Json>
           jumlah_alpa?: number
           jumlah_hadir?: number
           jumlah_izin?: number
@@ -881,7 +903,7 @@ export type Database = {
           jam_list?: number[]
           jam_mulai?: number | null
           jam_selesai?: number | null
-          jam_status?: Json
+          jam_status?: NonNullable<Json>
           jumlah_alpa?: number
           jumlah_hadir?: number
           jumlah_izin?: number
@@ -941,6 +963,7 @@ export type Database = {
           tanggal: string | null
           ttd_pelapor: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -980,6 +1003,7 @@ export type Database = {
           nama: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1001,6 +1025,7 @@ export type Database = {
           kelompok_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1038,6 +1063,7 @@ export type Database = {
           pembimbing_id: string
           pembimbing_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1070,6 +1096,7 @@ export type Database = {
           name: string | null
           pejabat_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -1093,6 +1120,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -1119,6 +1147,7 @@ export type Database = {
           referensi_tpg_id: string | null
           tahun: number | null
         }
+        ComputedFields: never
         Insert: {
           bukti_transfer_url?: string | null
           bulan?: number | null
@@ -1154,6 +1183,7 @@ export type Database = {
           semester_id: string | null
           student_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1184,6 +1214,7 @@ export type Database = {
           kode: string | null
           nama: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1202,19 +1233,20 @@ export type Database = {
       }
       menu_layouts: {
         Row: {
-          layout: Json
+          layout: NonNullable<Json>
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          layout?: Json
+          layout?: NonNullable<Json>
           role: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
-          layout?: Json
+          layout?: NonNullable<Json>
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           updated_by?: string | null
@@ -1233,6 +1265,7 @@ export type Database = {
           tujuan_pembelajaran_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           catatan?: string | null
           created_at?: string | null
@@ -1269,6 +1302,7 @@ export type Database = {
           status: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -1309,6 +1343,7 @@ export type Database = {
           target_tingkat: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aktif?: boolean
           created_at?: string
@@ -1367,6 +1402,7 @@ export type Database = {
           nama: string | null
           urutan: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -1399,6 +1435,7 @@ export type Database = {
           nama: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -1431,6 +1468,7 @@ export type Database = {
           updated_at: string
           used_by_surat_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1469,6 +1507,7 @@ export type Database = {
           tahun: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           contoh_hasil?: string | null
           counter?: number | null
@@ -1506,6 +1545,7 @@ export type Database = {
           updated_at: string | null
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           deskripsi?: string | null
@@ -1534,7 +1574,7 @@ export type Database = {
           jam_list: number[]
           mata_pelajaran_id: string
           materi: string
-          murid_aktif: Json
+          murid_aktif: NonNullable<Json>
           rombel_id: string
           semester_id: string | null
           tanggal: string
@@ -1542,6 +1582,7 @@ export type Database = {
           tujuan_pembelajaran: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bukti_instruksi_path: string
           bukti_terkumpul_path: string
@@ -1551,7 +1592,7 @@ export type Database = {
           jam_list?: number[]
           mata_pelajaran_id: string
           materi?: string
-          murid_aktif?: Json
+          murid_aktif?: NonNullable<Json>
           rombel_id: string
           semester_id?: string | null
           tanggal: string
@@ -1568,7 +1609,7 @@ export type Database = {
           jam_list?: number[]
           mata_pelajaran_id?: string
           materi?: string
-          murid_aktif?: Json
+          murid_aktif?: NonNullable<Json>
           rombel_id?: string
           semester_id?: string | null
           tanggal?: string
@@ -1612,6 +1653,7 @@ export type Database = {
           nis: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           default_landing_page?: string | null
@@ -1648,6 +1690,7 @@ export type Database = {
           pangkat_golongan: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           besaran_bpjs?: number | null
           besaran_pajak?: number | null
@@ -1682,6 +1725,7 @@ export type Database = {
           referensi_tpg_id: string
           tanggal_berlaku: string
         }
+        ComputedFields: never
         Insert: {
           catatan?: string | null
           created_at?: string
@@ -1721,6 +1765,7 @@ export type Database = {
           wali_kelas_name: string | null
           wali_kelas_nip: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1755,6 +1800,7 @@ export type Database = {
           rombel_id: string | null
           semester_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -1788,6 +1834,7 @@ export type Database = {
           keterangan: string | null
           nama: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -1825,6 +1872,7 @@ export type Database = {
           total_harga: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -1878,6 +1926,7 @@ export type Database = {
           rombel_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -1919,6 +1968,7 @@ export type Database = {
           tanggal_selesai: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1955,6 +2005,7 @@ export type Database = {
           student_id: string | null
           tanggal_rekaman: string | null
         }
+        ComputedFields: never
         Insert: {
           alasan?: string | null
           created_at?: string | null
@@ -1988,16 +2039,17 @@ export type Database = {
           changed_by: string | null
           changed_by_email: string | null
           changed_by_name: string | null
-          changes: Json
+          changes: NonNullable<Json>
           created_at: string
           id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           changed_by_email?: string | null
           changed_by_name?: string | null
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           id?: string
           student_id: string
@@ -2006,7 +2058,7 @@ export type Database = {
           changed_by?: string | null
           changed_by_email?: string | null
           changed_by_name?: string | null
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           id?: string
           student_id?: string
@@ -2035,6 +2087,7 @@ export type Database = {
           tanggal_proses: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           catatan?: string | null
@@ -2094,6 +2147,7 @@ export type Database = {
           student_nis: string | null
           tanggal_surat: string | null
         }
+        ComputedFields: never
         Insert: {
           alasan?: string | null
           created_at?: string | null
@@ -2141,6 +2195,7 @@ export type Database = {
           student_nis: string | null
           tanggal_pindah: string | null
         }
+        ComputedFields: never
         Insert: {
           alasan?: string | null
           created_at?: string | null
@@ -2196,6 +2251,7 @@ export type Database = {
           tanggal_surat: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2254,6 +2310,7 @@ export type Database = {
           tanggal_diterima_tujuan: string | null
           tanggal_surat_pindah: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -2297,6 +2354,7 @@ export type Database = {
           rombel_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           gender?: string | null
@@ -2338,6 +2396,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email_pengirim?: string | null
@@ -2395,6 +2454,7 @@ export type Database = {
           tujuan: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           file_url?: string | null
@@ -2459,6 +2519,7 @@ export type Database = {
           updated_at: string | null
           waktu_berangkat: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           dasar_surat_ada?: boolean | null
@@ -2531,6 +2592,7 @@ export type Database = {
           surat_tugas_id: string | null
           urutan: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2565,6 +2627,7 @@ export type Database = {
           tanggal_selesai: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2596,6 +2659,7 @@ export type Database = {
           status_kepegawaian: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           golongan?: string | null
@@ -2632,6 +2696,7 @@ export type Database = {
           tanggal_administrasi: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           bulan?: number | null
           created_at?: string | null
@@ -2671,6 +2736,7 @@ export type Database = {
           tahun: number | null
           tanggal_penyerahan: string | null
         }
+        ComputedFields: never
         Insert: {
           bulan?: number | null
           created_at?: string | null
@@ -2702,6 +2768,7 @@ export type Database = {
           is_active: boolean | null
           tahun: number | null
         }
+        ComputedFields: never
         Insert: {
           bulan?: number | null
           created_at?: string | null
@@ -2737,6 +2804,7 @@ export type Database = {
           updated_at: string | null
           urutan: number | null
         }
+        ComputedFields: never
         Insert: {
           bobot?: number | null
           created_at?: string | null
@@ -2778,6 +2846,7 @@ export type Database = {
           menu_key: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2800,6 +2869,7 @@ export type Database = {
           last_seen_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2823,6 +2893,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2844,6 +2915,7 @@ export type Database = {
           rombel_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -2883,6 +2955,7 @@ export type Database = {
           validated_at: string | null
           validated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           agama?: string | null
           akte_kelahiran_url?: string | null
@@ -2947,6 +3020,7 @@ export type Database = {
           tanggal: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2988,7 +3062,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      auto_reserve_nomor_surat: { Args: never; Returns: Json }
+      auto_reserve_nomor_surat: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       can_access_rombel: {
         Args: { _rombel_id: string; _user_id: string }
         Returns: boolean
