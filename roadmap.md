@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Aktifkan Suara Publik tanpa login: formulir, token cek status, dan aspirasi terpublikasi
+- [ ] Tambahkan pengelolaan tanggapan, status, dan publikasi khusus admin
+- [ ] Uji pengiriman, cek token, privasi data, dan publikasi
+
 - [x] Sesuaikan pilihan kelas PJJ dengan jadwal harian Agenda Guru dan uji aturan jadwal
 
 - [x] Tambahkan menu PJJ, laporan pribadi dengan murid aktif dan dua bukti foto

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as SuaraPublikRouteImport } from './routes/suara-publik'
 import { Route as AuthenticatedAktivitasRouteImport } from './routes/_authenticated/aktivitas'
 import { Route as AuthenticatedBerkasRouteImport } from './routes/_authenticated/berkas'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -46,6 +47,7 @@ import { Route as AuthenticatedRombelKhususRouteImport } from './routes/_authent
 import { Route as AuthenticatedSarprasRouteImport } from './routes/_authenticated/sarpras'
 import { Route as AuthenticatedSemesterRouteImport } from './routes/_authenticated/semester'
 import { Route as AuthenticatedSpRouteImport } from './routes/_authenticated/sp'
+import { Route as AuthenticatedSuaraPublikAdminRouteImport } from './routes/_authenticated/suara-publik-admin'
 import { Route as AuthenticatedTahunAjaranRouteImport } from './routes/_authenticated/tahun-ajaran'
 import { Route as AuthenticatedTendikRouteImport } from './routes/_authenticated/tendik'
 import { Route as AuthenticatedTpgRouteImport } from './routes/_authenticated/tpg'
@@ -96,6 +98,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuaraPublikRoute = SuaraPublikRouteImport.update({
+  id: '/suara-publik',
+  path: '/suara-publik',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAktivitasRoute = AuthenticatedAktivitasRouteImport.update({
@@ -281,6 +288,12 @@ const AuthenticatedSpRoute = AuthenticatedSpRouteImport.update({
   path: '/sp',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSuaraPublikAdminRoute =
+  AuthenticatedSuaraPublikAdminRouteImport.update({
+    id: '/suara-publik-admin',
+    path: '/suara-publik-admin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTahunAjaranRoute =
   AuthenticatedTahunAjaranRouteImport.update({
     id: '/tahun-ajaran',
@@ -501,6 +514,7 @@ const AuthenticatedTpgReferensiRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/suara-publik': typeof SuaraPublikRoute
   '/aktivitas': typeof AuthenticatedAktivitasRoute
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -535,6 +549,7 @@ export interface FileRoutesByFullPath {
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/semester': typeof AuthenticatedSemesterRoute
   '/sp': typeof AuthenticatedSpRoute
+  '/suara-publik-admin': typeof AuthenticatedSuaraPublikAdminRoute
   '/tahun-ajaran': typeof AuthenticatedTahunAjaranRoute
   '/tendik': typeof AuthenticatedTendikRoute
   '/tpg': typeof AuthenticatedTpgRouteWithChildren
@@ -576,6 +591,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/suara-publik': typeof SuaraPublikRoute
   '/aktivitas': typeof AuthenticatedAktivitasRoute
   '/berkas': typeof AuthenticatedBerkasRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -610,6 +626,7 @@ export interface FileRoutesByTo {
   '/sarpras': typeof AuthenticatedSarprasRoute
   '/semester': typeof AuthenticatedSemesterRoute
   '/sp': typeof AuthenticatedSpRoute
+  '/suara-publik-admin': typeof AuthenticatedSuaraPublikAdminRoute
   '/tahun-ajaran': typeof AuthenticatedTahunAjaranRoute
   '/tendik': typeof AuthenticatedTendikRoute
   '/users': typeof AuthenticatedUsersRoute
@@ -652,6 +669,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/suara-publik': typeof SuaraPublikRoute
   '/_authenticated/aktivitas': typeof AuthenticatedAktivitasRoute
   '/_authenticated/berkas': typeof AuthenticatedBerkasRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -686,6 +704,7 @@ export interface FileRoutesById {
   '/_authenticated/sarpras': typeof AuthenticatedSarprasRoute
   '/_authenticated/semester': typeof AuthenticatedSemesterRoute
   '/_authenticated/sp': typeof AuthenticatedSpRoute
+  '/_authenticated/suara-publik-admin': typeof AuthenticatedSuaraPublikAdminRoute
   '/_authenticated/tahun-ajaran': typeof AuthenticatedTahunAjaranRoute
   '/_authenticated/tendik': typeof AuthenticatedTendikRoute
   '/_authenticated/tpg': typeof AuthenticatedTpgRouteWithChildren
@@ -729,6 +748,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/suara-publik'
     | '/aktivitas'
     | '/berkas'
     | '/dashboard'
@@ -763,6 +783,7 @@ export interface FileRouteTypes {
     | '/sarpras'
     | '/semester'
     | '/sp'
+    | '/suara-publik-admin'
     | '/tahun-ajaran'
     | '/tendik'
     | '/tpg'
@@ -804,6 +825,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/suara-publik'
     | '/aktivitas'
     | '/berkas'
     | '/dashboard'
@@ -838,6 +860,7 @@ export interface FileRouteTypes {
     | '/sarpras'
     | '/semester'
     | '/sp'
+    | '/suara-publik-admin'
     | '/tahun-ajaran'
     | '/tendik'
     | '/users'
@@ -879,6 +902,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/suara-publik'
     | '/_authenticated/aktivitas'
     | '/_authenticated/berkas'
     | '/_authenticated/dashboard'
@@ -913,6 +937,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sarpras'
     | '/_authenticated/semester'
     | '/_authenticated/sp'
+    | '/_authenticated/suara-publik-admin'
     | '/_authenticated/tahun-ajaran'
     | '/_authenticated/tendik'
     | '/_authenticated/tpg'
@@ -956,6 +981,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  SuaraPublikRoute: typeof SuaraPublikRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -979,6 +1005,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suara-publik': {
+      id: '/suara-publik'
+      path: '/suara-publik'
+      fullPath: '/suara-publik'
+      preLoaderRoute: typeof SuaraPublikRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/aktivitas': {
@@ -1217,6 +1250,13 @@ declare module '@tanstack/react-router' {
       path: '/sp'
       fullPath: '/sp'
       preLoaderRoute: typeof AuthenticatedSpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/suara-publik-admin': {
+      id: '/_authenticated/suara-publik-admin'
+      path: '/suara-publik-admin'
+      fullPath: '/suara-publik-admin'
+      preLoaderRoute: typeof AuthenticatedSuaraPublikAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tahun-ajaran': {
@@ -1574,6 +1614,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSarprasRoute: typeof AuthenticatedSarprasRoute
   AuthenticatedSemesterRoute: typeof AuthenticatedSemesterRoute
   AuthenticatedSpRoute: typeof AuthenticatedSpRoute
+  AuthenticatedSuaraPublikAdminRoute: typeof AuthenticatedSuaraPublikAdminRoute
   AuthenticatedTahunAjaranRoute: typeof AuthenticatedTahunAjaranRoute
   AuthenticatedTendikRoute: typeof AuthenticatedTendikRoute
   AuthenticatedTpgRoute: typeof AuthenticatedTpgRouteWithChildren
@@ -1639,6 +1680,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSarprasRoute: AuthenticatedSarprasRoute,
   AuthenticatedSemesterRoute: AuthenticatedSemesterRoute,
   AuthenticatedSpRoute: AuthenticatedSpRoute,
+  AuthenticatedSuaraPublikAdminRoute: AuthenticatedSuaraPublikAdminRoute,
   AuthenticatedTahunAjaranRoute: AuthenticatedTahunAjaranRoute,
   AuthenticatedTendikRoute: AuthenticatedTendikRoute,
   AuthenticatedTpgRoute: AuthenticatedTpgRouteWithChildren,
@@ -1684,6 +1726,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  SuaraPublikRoute: SuaraPublikRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

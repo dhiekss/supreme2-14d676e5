@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +20,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Masuk — SUPREME XPOES" },
       { name: "description", content: "Sistem Unggul Pengelolaan Madrasah SMK XPOES." },
+      { property: "og:title", content: "Masuk — SUPREME XPOES" },
+      { property: "og:description", content: "Masuk ke SUPREME atau sampaikan Suara Publik tanpa login." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -180,7 +184,8 @@ function AuthPage() {
 
                 <p className="text-sm text-primary/80">Tidak memiliki akun? Silahkan hubungi admin</p>
 
-                <div className="rounded-2xl border-2 border-primary/30 p-3 flex items-center gap-3">
+                <Button asChild variant="outline" className="w-full h-auto rounded-2xl border-2 border-primary/30 p-3 justify-start gap-3">
+                  <Link to="/suara-publik">
                   <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center shrink-0">
                     <Megaphone className="h-5 w-5 text-primary-foreground" />
                   </div>
@@ -188,7 +193,8 @@ function AuthPage() {
                     <div className="font-semibold text-primary">Suara Publik</div>
                     <div className="text-primary/70 text-xs">Sampaikan aspirasimu di sini →</div>
                   </div>
-                </div>
+                  </Link>
+                </Button>
               </form>
             </div>
           </div>

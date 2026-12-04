@@ -178,6 +178,7 @@ export const DEFAULT_SIDEBAR: DefaultNode[] = [
   },
   { id: "master", title: "Master Data", url: "/master", icon: Users },
   { id: "users", title: "Manajemen User", url: "/users", icon: UserCog },
+  { id: "suara-publik-admin", title: "Pengelolaan Suara Publik", url: "/suara-publik-admin", icon: MessageSquare },
   { id: "aktivitas", title: "Aktivitas / Log", url: "/aktivitas", icon: Activity },
   { id: "import", title: "Impor Backup", url: "/import", icon: Database },
   {

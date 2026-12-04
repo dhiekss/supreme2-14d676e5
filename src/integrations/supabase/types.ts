@@ -2383,6 +2383,7 @@ export type Database = {
           email_pengirim: string | null
           id: string
           is_anonymous: boolean | null
+          is_published: boolean
           isi: string | null
           judul: string | null
           kategori: string | null
@@ -2402,6 +2403,7 @@ export type Database = {
           email_pengirim?: string | null
           id?: string
           is_anonymous?: boolean | null
+          is_published?: boolean
           isi?: string | null
           judul?: string | null
           kategori?: string | null
@@ -2420,6 +2422,7 @@ export type Database = {
           email_pengirim?: string | null
           id?: string
           is_anonymous?: boolean | null
+          is_published?: boolean
           isi?: string | null
           judul?: string | null
           kategori?: string | null
@@ -3070,6 +3073,7 @@ export type Database = {
         Args: { _rombel_id: string; _user_id: string }
         Returns: boolean
       }
+      check_public_voice: { Args: { p_token: string }; Returns: Json }
       get_accessible_rombel_ids: {
         Args: { _user_id: string }
         Returns: string[]
@@ -3084,9 +3088,21 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_superadmin: { Args: { _user_id: string }; Returns: boolean }
+      list_published_voices: { Args: { p_page?: number }; Returns: Json }
       owns_guru: {
         Args: { _guru_id: string; _user_id: string }
         Returns: boolean
+      }
+      submit_public_voice: {
+        Args: {
+          p_anonymous: boolean
+          p_body: string
+          p_category: string
+          p_name: string
+          p_role: string
+          p_title: string
+        }
+        Returns: string
       }
     }
     Enums: {

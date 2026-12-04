@@ -86,6 +86,7 @@ export const MENU_CATALOG: MenuGroup[] = [
     items: [
       { key: "master", label: "Master Data" },
       { key: "users", label: "Manajemen User" },
+      { key: "suara-publik-admin", label: "Pengelolaan Suara Publik" },
       { key: "aktivitas", label: "Aktivitas / Log" },
       { key: "import", label: "Impor Backup" },
       { key: "pengaturan/tampilan", label: "Pengaturan Tampilan" },

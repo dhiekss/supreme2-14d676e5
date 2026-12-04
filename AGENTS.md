@@ -17,3 +17,6 @@ Use the shared role registry and primary-role selector for account validation, m
 
 Keep PJJ reports owned by the signed-in creator with RLS-enforced reads and private storage evidence; input lists are always owner-scoped, while only admin/superadmin recap reads span owners.
 Use Agenda Guru's authenticated teacher and daily schedule reads for PJJ class selection, and validate the selected slot when saving; this keeps classes, subjects, and periods consistent with teaching assignments.
+
+Use narrowly projected database RPCs with the anonymous client for public voice submission, secret-token status lookup, and admin-approved publication; never grant anonymous table reads or expose sender identity and tokens in the public catalog.
+Moderate public voices only through authenticated admin-checked server functions and admin-only RLS; publication is separate from follow-up status so responding does not automatically expose a submission.
