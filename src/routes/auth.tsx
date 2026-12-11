@@ -126,6 +126,8 @@ function AuthPage() {
                 <img
                   src={d.bg_url}
                   alt="Login illustration"
+                  fetchPriority="high"
+                  decoding="async"
                   className="rounded-2xl w-full h-full min-h-[420px] object-cover shadow-md"
                 />
               ) : (
