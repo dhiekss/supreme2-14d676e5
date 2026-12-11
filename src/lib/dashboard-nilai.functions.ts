@@ -50,12 +50,16 @@ export const getDashboardNilai = createServerFn({ method: "GET" })
     const privileged = Boolean(isAdmin || isSuper || isWakasek || isKakonli);
 
     let guruIds: string[] | null = null;
+    let waliRombelIds: string[] = [];
     if (!privileged) {
       const nip = (profile as any)?.nip;
       if (!nip) return { semester, scoped: true, assignments: [], studentScores: [] };
       const { data: gurus } = await s.from("guru").select("id").eq("nip", nip);
       guruIds = (gurus ?? []).map((g: any) => g.id);
-      if (!guruIds.length) return { semester, scoped: true, assignments: [], studentScores: [] };
+      // Wali kelas: semua mapel & guru pada rombel perwaliannya
+      const { data: waliRombels } = await s.from("rombel").select("id").eq("wali_kelas_nip", nip);
+      waliRombelIds = (waliRombels ?? []).map((r: any) => r.id);
+      if (!guruIds.length && !waliRombelIds.length) return { semester, scoped: true, assignments: [], studentScores: [] };
     }
 
     let aq = s
@@ -63,7 +67,12 @@ export const getDashboardNilai = createServerFn({ method: "GET" })
       .select("id, rombel_id, mata_pelajaran_id, guru_id")
       .is("deleted_at", null)
       .or(`semester_id.eq.${semester.id},semester_id.is.null`);
-    if (guruIds) aq = aq.in("guru_id", guruIds);
+    if (guruIds) {
+      const parts: string[] = [];
+      if (guruIds.length) parts.push(`guru_id.in.(${guruIds.join(",")})`);
+      if (waliRombelIds.length) parts.push(`rombel_id.in.(${waliRombelIds.join(",")})`);
+      aq = aq.or(parts.join(","));
+    }
     const { data: rmpRows, error: aErr } = await aq;
     if (aErr) throw new Error(aErr.message);
     const rmp = (rmpRows ?? []) as any[];
@@ -179,6 +188,7 @@ export const getDashboardNilai = createServerFn({ method: "GET" })
           student_id: st.id,
           student_name: st.name,
           nis: st.nis,
+          rombel_id: r.rombel_id,
           rombel_name: rb?.name ?? "—",
           tingkat: rb?.tingkat ?? "—",
           konsentrasi: rb?.konsentrasi_keahlian ?? "—",

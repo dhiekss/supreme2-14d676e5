@@ -22,3 +22,4 @@ Use narrowly projected database RPCs with the anonymous client for public voice 
 Moderate public voices only through authenticated admin-checked server functions and admin-only RLS; publication is separate from follow-up status so responding does not automatically expose a submission.
 Generate new public-voice receipt codes in the database with cryptographic randomness, a unique short-code index, and collision retries; preserve legacy token lookup so existing receipts remain valid.
 Render downloadable receipt PNGs locally in the browser using semantic theme colors; tokens must not be sent to external image services.
+Dashboard Nilai scope: privileged roles see all; other users see their own teaching assignments plus every assignment in rombels where they are wali kelas (matched by NIP), so wali kelas can spot missing grades.

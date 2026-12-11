@@ -67,34 +67,39 @@ function Page() {
   const [konsentrasi, setKonsentrasi] = useState(ALL);
   const [mapel, setMapel] = useState(ALL);
   const [guru, setGuru] = useState(ALL);
+  const [rombel, setRombel] = useState(ALL);
   const [q, setQ] = useState("");
 
   const assignments = data?.assignments ?? [];
   const scores = data?.studentScores ?? [];
 
   const opts = useMemo(() => {
+    const r = new Map<string, string>();
     const t = new Set<string>(), k = new Set<string>(), m = new Map<string, string>(), g = new Map<string, string>();
     for (const a of assignments) {
       if (a.tingkat) t.add(a.tingkat);
       if (a.konsentrasi) k.add(a.konsentrasi);
       if (a.mapel_id) m.set(a.mapel_id, a.mapel_name);
       if (a.guru_id) g.set(a.guru_id, a.guru_name);
+      if (a.rombel_id && (tingkat === ALL || a.tingkat === tingkat) && (konsentrasi === ALL || a.konsentrasi === konsentrasi)) r.set(a.rombel_id, a.rombel_name);
     }
     return {
       tingkat: [...t].sort(),
       konsentrasi: [...k].sort(),
       mapel: [...m.entries()].sort((x, y) => x[1].localeCompare(y[1])),
       guru: [...g.entries()].sort((x, y) => x[1].localeCompare(y[1])),
+      rombel: [...r.entries()].sort((x, y) => x[1].localeCompare(y[1], "id", { numeric: true })),
     };
-  }, [assignments]);
+  }, [assignments, tingkat, konsentrasi]);
 
   const matchA = (a: any) =>
     (tingkat === ALL || a.tingkat === tingkat) &&
     (konsentrasi === ALL || a.konsentrasi === konsentrasi) &&
     (mapel === ALL || a.mapel_id === mapel) &&
-    (guru === ALL || a.guru_id === guru);
+    (guru === ALL || a.guru_id === guru) &&
+    (rombel === ALL || a.rombel_id === rombel);
 
-  const fa = useMemo(() => assignments.filter(matchA), [assignments, tingkat, konsentrasi, mapel, guru]);
+  const fa = useMemo(() => assignments.filter(matchA), [assignments, tingkat, konsentrasi, mapel, guru, rombel]);
   const fs = useMemo(
     () =>
       scores.filter(
@@ -102,9 +107,10 @@ function Page() {
           (tingkat === ALL || s.tingkat === tingkat) &&
           (konsentrasi === ALL || s.konsentrasi === konsentrasi) &&
           (mapel === ALL || s.mapel_id === mapel) &&
-          (guru === ALL || s.guru_id === guru),
+          (guru === ALL || s.guru_id === guru) &&
+          (rombel === ALL || s.rombel_id === rombel),
       ),
-    [scores, tingkat, konsentrasi, mapel, guru],
+    [scores, tingkat, konsentrasi, mapel, guru, rombel],
   );
 
   const totals = useMemo(() => {
@@ -230,10 +236,10 @@ function Page() {
       </div>
 
       <Card>
-        <CardContent className="p-4 grid gap-3 md:grid-cols-4">
+        <CardContent className="p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <p className="text-xs text-muted-foreground mb-1">Tingkat</p>
-            <Select value={tingkat} onValueChange={setTingkat}>
+            <Select value={tingkat} onValueChange={(v) => { setTingkat(v); setRombel(ALL); }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>Semua Tingkat</SelectItem>
@@ -243,11 +249,21 @@ function Page() {
           </div>
           <div>
             <p className="text-xs text-muted-foreground mb-1">Konsentrasi Keahlian</p>
-            <Select value={konsentrasi} onValueChange={setKonsentrasi}>
+            <Select value={konsentrasi} onValueChange={(v) => { setKonsentrasi(v); setRombel(ALL); }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>Semua Konsentrasi</SelectItem>
                 {opts.konsentrasi.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground mb-1">Rombel</p>
+            <Select value={rombel} onValueChange={setRombel}>
+              <SelectTrigger aria-label="Filter rombel"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Semua Rombel</SelectItem>
+                {opts.rombel.map(([id, name]) => <SelectItem key={id} value={id}>{name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
