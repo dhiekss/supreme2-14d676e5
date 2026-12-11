@@ -42,12 +42,12 @@ type Workspace = {
   grades: { id: string; tujuan_pembelajaran_id: string | null; student_id: string | null; nilai: number | null }[];
 };
 type ObjectiveForm = {
-  id?: string; kode_tp: string; deskripsi: string; model_penilaian: "tes_tertulis" | "pilihan_ganda" | "esai" | "cbt_daring" | "praktik" | "portofolio" | "proyek" | "observasi";
+  id?: string; kode_tp: string; deskripsi: string; model_penilaian: "tes_tertulis" | "praktik" | "portofolio" | "proyek" | "observasi";
   komponen_type: "tp" | "final_test"; bobot: number; tanggal_rencana_penilaian: string;
 };
 
 const EMPTY_FORM: ObjectiveForm = { kode_tp: "", deskripsi: "", model_penilaian: "tes_tertulis", komponen_type: "tp", bobot: 0, tanggal_rencana_penilaian: "" };
-const MODEL_LABEL: Record<string, string> = { tes_tertulis: "Tes Tertulis", pilihan_ganda: "Pilihan Ganda", esai: "Esai", cbt_daring: "CBT Daring", praktik: "Praktik", portofolio: "Portofolio", proyek: "Proyek", observasi: "Observasi" };
+const MODEL_LABEL: Record<string, string> = { tes_tertulis: "Tes Tertulis", praktik: "Praktik", portofolio: "Portofolio", proyek: "Proyek", observasi: "Observasi" };
 
 export const Route = createFileRoute("/_authenticated/pembelajaran/nilai")({
   head: () => ({ meta: [
