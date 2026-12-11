@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -17,16 +18,9 @@ export const Route = createFileRoute("/")({
 function IndexRedirect() {
   const navigate = useNavigate();
   useEffect(() => {
-    // Decide from the locally stored session token without waiting on a
-    // network token refresh, so the landing page appears immediately.
-    let hasStored = false;
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i) ?? "";
-        if (k.startsWith("sb-") && k.endsWith("-auth-token")) { hasStored = true; break; }
-      }
-    } catch { /* ignore */ }
-    navigate({ to: hasStored ? "/dashboard" : "/auth", replace: true });
+    supabase.auth.getSession().then(({ data }) => {
+      navigate({ to: data.session ? "/dashboard" : "/auth", replace: true });
+    });
   }, [navigate]);
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
