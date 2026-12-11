@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const assignmentId = z.string().uuid();
 const objectiveType = z.enum(["tp", "final_test", "sikap"]);
-const modelType = z.enum(["tes_tertulis", "praktik", "portofolio", "proyek", "observasi"]);
+const modelType = z.enum(["tes_tertulis", "pilihan_ganda", "esai", "cbt_daring", "praktik", "portofolio", "proyek", "observasi"]);
 
 async function activeSemester(s: any) {
   const { data, error } = await s.from("semester").select("id, nama, tahun_ajaran_id").eq("is_active", true).maybeSingle();
