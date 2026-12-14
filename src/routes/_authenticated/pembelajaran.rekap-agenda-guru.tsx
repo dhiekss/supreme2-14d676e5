@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,16 @@ const optsQO = queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/pembelajaran/rekap-agenda-guru")({
-  head: () => ({ meta: [{ title: "Rekap Agenda Guru — SUPREME EXPOES" }] }),
+  head: () => ({
+    meta: [
+      { title: "Rekap Agenda Guru — SUPREME XPOES" },
+      { name: "description", content: "Rekap agenda mengajar dan kehadiran murid berdasarkan isian Agenda Guru." },
+      { property: "og:title", content: "Rekap Agenda Guru — SUPREME XPOES" },
+      { property: "og:description", content: "Analisis agenda mengajar dan rekap kehadiran murid per guru, rombel, dan mata pelajaran." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   loader: ({ context }) => context.queryClient.ensureQueryData(optsQO),
   component: RekapAgendaGuruPage,
   errorComponent: ({ error }) => <div className="text-destructive p-6">Gagal memuat: {(error as Error).message}</div>,
@@ -178,7 +187,7 @@ function RekapAgendaGuruPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 space-y-4">
+    <div className="min-w-0 w-full overflow-hidden p-4 sm:p-6 space-y-4">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
@@ -230,10 +239,13 @@ function RekapAgendaGuruPage() {
       </div>
 
       <Tabs defaultValue="tabel">
-        <TabsList className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex">
+        <TabsList className="grid grid-cols-4 w-full sm:w-auto sm:inline-flex">
           <TabsTrigger value="tabel"><TableIcon className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Tabel</span></TabsTrigger>
           <TabsTrigger value="per-guru">Per Guru</TabsTrigger>
           <TabsTrigger value="detail">Detail</TabsTrigger>
+          <TabsTrigger value="kehadiran-murid" className="px-2 sm:px-3">
+            <span className="hidden sm:inline">Kehadiran Murid</span><span className="sm:hidden">Murid</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="tabel">
@@ -321,8 +333,160 @@ function RekapAgendaGuruPage() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="kehadiran-murid">
+          <RekapKehadiranMurid rows={d?.studentRecap ?? []} from={from} to={to} />
+        </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function RekapKehadiranMurid({ rows, from, to }: { rows: any[]; from: string; to: string }) {
+  const [search, setSearch] = useState("");
+  const [rombelFilter, setRombelFilter] = useState("all");
+  const [mapelFilter, setMapelFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 25;
+
+  const rombels = useMemo(
+    () => [...new Map(rows.map((r) => [r.rombel_id, { id: r.rombel_id, name: r.rombel_name }])).values()].sort((a, b) => a.name.localeCompare(b.name, "id")),
+    [rows],
+  );
+  const mapels = useMemo(
+    () => [...new Map(rows.map((r) => [r.mapel_id, { id: r.mapel_id, name: r.mapel_nama }])).values()].sort((a, b) => a.name.localeCompare(b.name, "id")),
+    [rows],
+  );
+  const filtered = useMemo(() => {
+    const needle = search.trim().toLocaleLowerCase("id");
+    return rows.filter((r) => {
+      if (rombelFilter !== "all" && r.rombel_id !== rombelFilter) return false;
+      if (mapelFilter !== "all" && r.mapel_id !== mapelFilter) return false;
+      if (!needle) return true;
+      return [r.student_nama, r.student_nis, r.guru_nama, r.rombel_name, r.mapel_nama]
+        .some((value) => String(value ?? "").toLocaleLowerCase("id").includes(needle));
+    });
+  }, [rows, search, rombelFilter, mapelFilter]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const visibleRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  useEffect(() => setPage(1), [search, rombelFilter, mapelFilter]);
+
+  const exportExcel = () => {
+    const ws = XLSX.utils.json_to_sheet(filtered.map((r, index) => ({
+      No: index + 1,
+      NIS: r.student_nis,
+      "Nama Murid": r.student_nama,
+      Rombel: r.rombel_name,
+      "Mata Pelajaran": r.mapel_nama,
+      Guru: r.guru_nama,
+      NIP: r.guru_nip,
+      "Sesi Tercatat": r.sesi,
+      Hadir: r.hadir,
+      Sakit: r.sakit,
+      Izin: r.izin,
+      Dispensasi: r.dispensasi,
+      Bolos: r.bolos,
+      Alfa: r.alfa,
+      "Persentase Hadir": r.persenHadir / 100,
+    })));
+    ws["!cols"] = [{ wch: 5 }, { wch: 14 }, { wch: 30 }, { wch: 18 }, { wch: 28 }, { wch: 28 }, { wch: 20 }, { wch: 12 }, ...Array(6).fill({ wch: 10 }), { wch: 18 }];
+    const lastColumn = XLSX.utils.encode_col(14);
+    for (let row = 2; row <= filtered.length + 1; row++) ws[`${lastColumn}${row}`]!.z = "0.0%";
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Kehadiran Murid");
+    XLSX.writeFile(wb, `rekap-kehadiran-murid-${from}_${to}.xlsx`);
+  };
+
+  return (
+    <Card className="min-w-0">
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg"><Users className="h-5 w-5" /> Rekap Kehadiran Murid</CardTitle>
+          <p className="mt-1 text-xs sm:text-sm text-muted-foreground">Dihitung per sesi dari status murid yang diinput guru pada Agenda Guru. Salinan status pada jam lain dalam sesi yang sama tidak dihitung ulang.</p>
+        </div>
+        <Button variant="outline" onClick={exportExcel} disabled={filtered.length === 0} className="w-full sm:w-auto shrink-0">
+          <Download className="h-4 w-4 mr-1" /> Export Excel
+        </Button>
+      </CardHeader>
+      <CardContent className="min-w-0 space-y-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_220px_240px]">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, NIS, guru, rombel, atau mapel..." className="pl-9" />
+          </div>
+          <Select value={rombelFilter} onValueChange={setRombelFilter}>
+            <SelectTrigger><SelectValue placeholder="Semua Rombel" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Rombel</SelectItem>
+              {rombels.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={mapelFilter} onValueChange={setMapelFilter}>
+            <SelectTrigger><SelectValue placeholder="Semua Mapel" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Mapel</SelectItem>
+              {mapels.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="min-w-0 max-w-full overflow-x-auto rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>No</TableHead>
+                <TableHead>Nama Murid</TableHead>
+                <TableHead>NIS</TableHead>
+                <TableHead>Rombel</TableHead>
+                <TableHead>Mapel</TableHead>
+                <TableHead>Guru</TableHead>
+                <TableHead className="text-right">Sesi</TableHead>
+                <TableHead className="text-right" title="Hadir">H</TableHead>
+                <TableHead className="text-right" title="Sakit">S</TableHead>
+                <TableHead className="text-right" title="Izin">I</TableHead>
+                <TableHead className="text-right" title="Dispensasi">D</TableHead>
+                <TableHead className="text-right" title="Bolos Kelas">B</TableHead>
+                <TableHead className="text-right" title="Alfa">A</TableHead>
+                <TableHead className="text-right">% Hadir</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibleRows.length === 0 && (
+                <TableRow><TableCell colSpan={14} className="py-8 text-center text-muted-foreground">Belum ada kehadiran murid yang diinput pada filter ini.</TableCell></TableRow>
+              )}
+              {visibleRows.map((r, index) => (
+                <TableRow key={r.key}>
+                  <TableCell>{(safePage - 1) * PAGE_SIZE + index + 1}</TableCell>
+                  <TableCell className="min-w-44 font-medium">{r.student_nama}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{r.student_nis || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap">{r.rombel_name}</TableCell>
+                  <TableCell className="min-w-40">{r.mapel_nama}</TableCell>
+                  <TableCell className="min-w-44">{r.guru_nama}</TableCell>
+                  <TableCell className="text-right">{r.sesi}</TableCell>
+                  <TableCell className="text-right">{r.hadir}</TableCell>
+                  <TableCell className="text-right">{r.sakit}</TableCell>
+                  <TableCell className="text-right">{r.izin}</TableCell>
+                  <TableCell className="text-right">{r.dispensasi}</TableCell>
+                  <TableCell className="text-right">{r.bolos}</TableCell>
+                  <TableCell className="text-right">{r.alfa}</TableCell>
+                  <TableCell className="text-right font-semibold">{r.persenHadir}%</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        <div className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-muted-foreground">{filtered.length} baris rekap · Halaman {safePage} dari {pageCount}</span>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Sebelumnya</Button>
+            <Button variant="outline" size="sm" disabled={safePage >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Berikutnya</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { summarizeStudentAttendance } from "./student-attendance-recap";
 
 export const getRekapAgendaGuru = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -38,25 +39,33 @@ export const getRekapAgendaGuru = createServerFn({ method: "GET" })
           perGuru: [],
           rows: [],
           sessions: [],
+          kehDetail: [],
+          studentRecap: [],
           scope: { isPrivileged, restrictedGuruId: null as string | null },
         };
       }
     }
 
-    let q = supabase
-      .from("kbm_agenda")
-      .select("id, tanggal, jam_ke, guru_id, rombel_id, mata_pelajaran_id, guru_status, materi_detail, tp_manual")
-      .gte("tanggal", data.from)
-      .lte("tanggal", data.to)
-      .order("tanggal", { ascending: false })
-      .order("jam_ke", { ascending: true });
-    if (restrictedGuruId) q = q.eq("guru_id", restrictedGuruId);
-    else if (data.guruId) q = q.eq("guru_id", data.guruId);
-    if (data.rombelId) q = q.eq("rombel_id", data.rombelId);
-
-
-    const { data: rows, error } = await q;
-    if (error) throw new Error(error.message);
+    // Ambil seluruh halaman agar rekap bulanan tidak berhenti pada 1.000 agenda.
+    const rows: any[] = [];
+    const AGENDA_PAGE = 1000;
+    for (let from = 0; ; from += AGENDA_PAGE) {
+      let q = supabase
+        .from("kbm_agenda")
+        .select("id, tanggal, jam_ke, guru_id, rombel_id, mata_pelajaran_id, guru_status, materi_detail, tp_manual")
+        .gte("tanggal", data.from)
+        .lte("tanggal", data.to)
+        .order("tanggal", { ascending: false })
+        .order("jam_ke", { ascending: true })
+        .order("id", { ascending: true });
+      if (restrictedGuruId) q = q.eq("guru_id", restrictedGuruId);
+      else if (data.guruId) q = q.eq("guru_id", data.guruId);
+      if (data.rombelId) q = q.eq("rombel_id", data.rombelId);
+      const { data: page, error } = await q.range(from, from + AGENDA_PAGE - 1);
+      if (error) throw new Error(error.message);
+      rows.push(...(page ?? []));
+      if (!page || page.length < AGENDA_PAGE) break;
+    }
 
     const guruIds = [...new Set((rows ?? []).map((r) => r.guru_id).filter(Boolean))] as string[];
     const rombelIds = [...new Set((rows ?? []).map((r) => r.rombel_id).filter(Boolean))] as string[];
@@ -111,6 +120,7 @@ export const getRekapAgendaGuru = createServerFn({ method: "GET" })
     }
     const kehDetail = (keh.data ?? []).map((k: any) => ({
       kbm_agenda_id: k.kbm_agenda_id,
+      student_id: k.student_id,
       student_nama: stuMap.get(k.student_id)?.name ?? "—",
       student_nis: stuMap.get(k.student_id)?.nis ?? "",
       status: k.status,
@@ -258,6 +268,7 @@ export const getRekapAgendaGuru = createServerFn({ method: "GET" })
       rows: enriched,
       sessions,
       kehDetail,
+      studentRecap: summarizeStudentAttendance(enriched, kehDetail),
       scope: { isPrivileged, restrictedGuruId },
     };
   });

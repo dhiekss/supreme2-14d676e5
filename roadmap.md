@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Tambahkan tab Rekap Kehadiran Murid pada Rekap Agenda Guru, dihitung per sesi tanpa duplikasi jam dan dibatasi sesuai guru yang masuk
+- [x] Uji agregasi status kehadiran, tampilan tab, filter, ekspor Excel, akses akun guru uji, dan tampilan ponsel; 22 tes lulus
+
 - [x] Buat token Suara Publik unik 6 karakter serta gambar PNG yang dapat diunduh; 8 tes lulus, pengiriman anonim, unduhan PNG, cek status setelah muat ulang, dan tampilan ponsel teruji
 
 - [x] Aktifkan Suara Publik tanpa login: formulir, token cek status, dan aspirasi terpublikasi

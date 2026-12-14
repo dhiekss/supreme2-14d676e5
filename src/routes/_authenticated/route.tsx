@@ -31,7 +31,7 @@ function AuthedLayout() {
       <div className="min-h-screen flex w-full bg-background">
         <ActivityTracker />
         <AppSidebar />
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col">
           <header className="h-14 flex items-center border-b bg-card px-4 gap-3">
             <SidebarTrigger />
             <div className="font-semibold text-foreground">SUPREME XPOES</div>
