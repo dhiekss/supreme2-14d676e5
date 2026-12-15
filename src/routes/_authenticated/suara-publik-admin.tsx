@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VoiceContent, VoiceSelect } from "@/components/suara-publik-page";
-import { adminVoices, moderateVoice } from "@/lib/suara-publik.functions";
+import { adminVoices, moderateVoice, deleteVoice } from "@/lib/suara-publik.functions";
 import { VOICE_STATUSES, STATUS_LABELS } from "@/lib/suara-publik-schema";
 
 const adminVoicesQO = (page: number) => queryOptions({ queryKey: ["admin-voices", page], queryFn: () => adminVoices({ data: { page } }) });
@@ -27,8 +28,15 @@ export const Route = createFileRoute("/_authenticated/suara-publik-admin")({
 function AdminPage() {
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Voice | null>(null);
+  const [toDelete, setToDelete] = useState<Voice | null>(null);
   const { data } = useSuspenseQuery(adminVoicesQO(page));
-  return <div className="space-y-6"><h1 className="text-2xl font-bold">Pengelolaan Suara Publik</h1><p className="text-sm text-muted-foreground">{data.count} kiriman</p><div className="divide-y">{data.rows.map((row) => <article key={row.id} className="py-5 space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm text-muted-foreground">{row.is_anonymous ? "Anonim" : row.nama_pengirim || "Tanpa nama"} · {row.peran_pengirim} · {row.is_published ? "Dipublikasikan" : "Tidak dipublikasikan"}</span><Button variant="outline" size="sm" onClick={() => setSelected(row)}>Tindak Lanjut</Button></div><VoiceContent row={row} /></article>)}{!data.rows.length && <p className="text-muted-foreground">Belum ada kiriman.</p>}</div><div className="flex justify-between items-center gap-3"><Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Sebelumnya</Button><span className="text-sm">{page + 1} / {Math.max(1, Math.ceil(data.count / 20))}</span><Button variant="outline" disabled={(page + 1) * 20 >= data.count} onClick={() => setPage((p) => p + 1)}>Berikutnya</Button></div>{selected && <ModerationDialog key={selected.id} row={selected} onClose={() => setSelected(null)} />}</div>;
+  return <div className="space-y-6"><h1 className="text-2xl font-bold">Pengelolaan Suara Publik</h1><p className="text-sm text-muted-foreground">{data.count} kiriman</p><div className="divide-y">{data.rows.map((row) => <article key={row.id} className="py-5 space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm text-muted-foreground">{row.is_anonymous ? "Anonim" : row.nama_pengirim || "Tanpa nama"} · {row.peran_pengirim} · {row.is_published ? "Dipublikasikan" : "Tidak dipublikasikan"}</span><div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => setSelected(row)}>Tindak Lanjut</Button><Button variant="destructive" size="sm" onClick={() => setToDelete(row)}>Hapus</Button></div></div><VoiceContent row={row} /></article>)}{!data.rows.length && <p className="text-muted-foreground">Belum ada kiriman.</p>}</div><div className="flex justify-between items-center gap-3"><Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Sebelumnya</Button><span className="text-sm">{page + 1} / {Math.max(1, Math.ceil(data.count / 20))}</span><Button variant="outline" disabled={(page + 1) * 20 >= data.count} onClick={() => setPage((p) => p + 1)}>Berikutnya</Button></div>{toDelete && <DeleteDialog key={toDelete.id} row={toDelete} onClose={() => setToDelete(null)} />}{selected && <ModerationDialog key={selected.id} row={selected} onClose={() => setSelected(null)} />}</div>;
+}
+function DeleteDialog({ row, onClose }: { row: Voice; onClose: () => void }) {
+  const qc = useQueryClient();
+  const remove = useServerFn(deleteVoice);
+  const mutation = useMutation({ mutationFn: () => remove({ data: { id: row.id } }), onSuccess: () => { void qc.invalidateQueries({ queryKey: ["admin-voices"] }); void qc.invalidateQueries({ queryKey: ["published-voices"] }); toast.success("Suara publik dihapus"); onClose(); }, onError: (e) => toast.error(e.message) });
+  return <AlertDialog open onOpenChange={(open) => { if (!open && !mutation.isPending) onClose(); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Hapus suara publik?</AlertDialogTitle><AlertDialogDescription>"{row.judul}" akan dihapus permanen, termasuk dari Aspirasi Publik, dan tokennya tidak dapat dicek lagi.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={mutation.isPending}>Batal</AlertDialogCancel><AlertDialogAction disabled={mutation.isPending} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(e) => { e.preventDefault(); mutation.mutate(); }}>{mutation.isPending ? "Menghapus…" : "Hapus"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>;
 }
 function ModerationDialog({ row, onClose }: { row: Voice; onClose: () => void }) {
   const [status, setStatus] = useState(row.status ?? "menunggu");

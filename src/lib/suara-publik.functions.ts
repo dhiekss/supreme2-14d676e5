@@ -71,4 +71,12 @@ export const moderateVoice = createServerFn({ method: "POST" })
     const { data: row, error } = await context.supabase.from("suara_publik").update({ status: data.status, tanggapan_admin: data.tanggapan || null, is_published: data.published, moderated_by: context.userId, moderated_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", data.id).select("id").maybeSingle();
     if (error || !row) throw new Error("Perubahan belum dapat disimpan");
     return { ok: true };
+  });export const deleteVoice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: row, error } = await context.supabase.from("suara_publik").delete().eq("id", data.id).select("id").maybeSingle();
+    if (error || !row) throw new Error("Suara publik belum dapat dihapus");
+    return { ok: true };
   });
