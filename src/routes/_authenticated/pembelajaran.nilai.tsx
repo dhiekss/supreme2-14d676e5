@@ -27,6 +27,8 @@ import {
   setSikapEnabled,
 } from "@/lib/nilai.functions";
 
+import { finalGrade } from "@/lib/nilai-recap";
+
 type Assignment = {
   id: string; rombel_id: string; mata_pelajaran_id: string; guru_id: string;
   rombel_name: string; mapel_name: string; mapel_code: string | null; guru_name: string; guru_nip: string | null;
@@ -246,7 +248,7 @@ function PengelolaanNilaiPage() {
             <GradeTable title="Input Nilai Murid" subtitle={contextTitle} students={ws?.students ?? []} objectives={gradingObjectives} values={draftGrades} onChange={(k, v) => setDraftGrades((old) => ({ ...old, [k]: v }))} onSave={() => gradeM.mutate()} saving={gradeM.isPending} onImport={() => fileRef.current?.click()} onDownloadTemplate={downloadTemplate} />
             <input ref={fileRef} className="hidden" type="file" accept=".xlsx,.xls" onChange={(e) => { const f = e.target.files?.[0]; if (f) importGrades(f); e.target.value = ""; }} />
           </TabsContent>
-          <TabsContent value="rekap"><RecapTable title="Rekap Nilai" subtitle={contextTitle} students={ws?.students ?? []} objectives={gradingObjectives} values={draftGrades} /></TabsContent>
+          <TabsContent value="rekap"><RecapTable title="Rekap Nilai" subtitle={contextTitle} students={ws?.students ?? []} objectives={gradingObjectives} values={draftGrades} assignment={selected} semester={refs?.semester?.nama ?? ""} loading={workspaceLoading} /></TabsContent>
         </Tabs>
       ) : null}
 
@@ -291,7 +293,44 @@ function GradeTable({ title, subtitle, students, objectives, values, onChange, o
   return <Card><CardHeader className="flex flex-row items-start justify-between gap-4"><div><CardTitle className="flex items-center gap-2"><FileSpreadsheet className="h-5 w-5" />{title}</CardTitle><p className="mt-1 text-sm text-muted-foreground">{subtitle}</p></div><div className="flex flex-wrap justify-end gap-2"><Button variant="outline" disabled={!objectives.length} onClick={onDownloadTemplate}><Download className="mr-2 h-4 w-4" />Unduh Format Import</Button><Button variant="outline" onClick={onImport}><Upload className="mr-2 h-4 w-4" />Import Semua</Button><Button disabled={!objectives.length || saving} onClick={onSave}><Save className="mr-2 h-4 w-4" />{saving ? "Menyimpan…" : "Simpan Semua"}</Button></div></CardHeader><CardContent>{!objectives.length ? <EmptyState title="Belum ada komponen penilaian" detail="Tambahkan tujuan pembelajaran atau final test terlebih dahulu." /> : <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead className="w-16">No</TableHead><TableHead className="min-w-52">Nama Murid</TableHead>{objectives.map((o) => <TableHead key={o.id} className="min-w-28 text-center"><Badge>{o.kode_tp}</Badge><div className="mt-1 text-xs font-normal text-muted-foreground">({o.bobot ?? 0}%)</div></TableHead>)}<TableHead className="min-w-24 text-center">Rata-rata</TableHead></TableRow></TableHeader><TableBody>{students.map((s, i) => { const nums = objectives.map((o) => values[`${s.id}:${o.id}`]).filter((value) => value !== undefined && value !== "").map(Number).filter(Number.isFinite); return <TableRow key={s.id}><TableCell>{i + 1}</TableCell><TableCell><p className="font-medium">{s.name}</p><p className="text-xs text-muted-foreground">{s.nis ?? "—"}</p></TableCell>{objectives.map((o) => <TableCell key={o.id}><Input aria-label={`${s.name} ${o.kode_tp}`} className="mx-auto w-20 text-center" type="number" min={0} max={100} value={values[`${s.id}:${o.id}`] ?? ""} placeholder="-" onChange={(e) => onChange(`${s.id}:${o.id}`, e.target.value)} /></TableCell>)}<TableCell className="text-center font-medium">{nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "—"}</TableCell></TableRow>; })}</TableBody></Table></div>}</CardContent></Card>;
 }
 
-function RecapTable({ title, subtitle, students, objectives, values }: { title: string; subtitle: string; students: Workspace["students"]; objectives: Objective[]; values: Record<string, string> }) {
+function RecapTable({ title, subtitle, students, objectives, values, assignment, semester, loading }: { title: string; subtitle: string; students: Workspace["students"]; objectives: Objective[]; values: Record<string, string>; assignment: Assignment; semester: string; loading: boolean }) {
+  function exportFinalGrades() {
+    try {
+      const header = ["No", "NIS", "Nama Murid", ...objectives.map((o) => o.kode_tp ?? ""), "Nilai Akhir", "Predikat"];
+      const rows = students.map((student, i) => {
+        const { score, predicate } = finalGrade(student.id, objectives, values);
+        return [i + 1, student.nis ?? "", student.name ?? "", ...objectives.map((o) => {
+          const raw = values[`${student.id}:${o.id}`];
+          return raw === undefined || raw === "" ? "" : Number(raw);
+        }), score === null ? "" : Number(score.toFixed(1)), predicate];
+      });
+      const sheet = XLSX.utils.aoa_to_sheet([header, ...rows]);
+      sheet["!cols"] = [{ wch: 5 }, { wch: 16 }, { wch: 36 }, ...objectives.map(() => ({ wch: 12 })), { wch: 14 }, { wch: 10 }];
+      sheet["!autofilter"] = { ref: XLSX.utils.encode_range({ r: 0, c: 0 }, { r: rows.length, c: header.length - 1 }) };
+      for (let r = 1; r <= rows.length; r++) {
+        const cell = sheet[XLSX.utils.encode_cell({ r, c: header.length - 2 })];
+        if (cell?.t === "n") cell.z = "0.0";
+      }
+      const info = XLSX.utils.aoa_to_sheet([
+        ["Rekap Nilai Akhir"], ["Rombel", assignment.rombel_name], ["Mata Pelajaran", assignment.mapel_name],
+        ["Guru", assignment.guru_name], ["NIP", assignment.guru_nip ?? ""], ["Semester", semester], [],
+        ["Kode Komponen", "Deskripsi", "Bobot (%)"], ...objectives.map((o) => [o.kode_tp ?? "", o.deskripsi ?? "", o.bobot ?? 0]),
+      ]);
+      info["!cols"] = [{ wch: 24 }, { wch: 70 }, { wch: 14 }];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, "Nilai Akhir");
+      XLSX.utils.book_append_sheet(workbook, info, "Keterangan");
+      const blob = new Blob([XLSX.write(workbook, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `nilai-akhir-${assignment.rombel_name}-${assignment.mapel_name}-${assignment.guru_name}.xlsx`.replace(/[<>:"/\\|?*]/g, "_");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch { toast.error("Nilai akhir gagal diekspor. Silakan coba kembali."); }
+  }
   const totalWeight = objectives.reduce((s, o) => s + Number(o.bobot ?? 0), 0);
-  return <Card><CardHeader><CardTitle>{title}</CardTitle><p className="text-sm text-muted-foreground">{subtitle}</p></CardHeader><CardContent>{!objectives.length ? <EmptyState title="Belum ada nilai untuk direkap" detail="Tambahkan komponen dan input nilai terlebih dahulu." /> : <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>No</TableHead><TableHead className="min-w-52">Nama Murid</TableHead>{objectives.map((o) => <TableHead key={o.id} className="text-center">{o.kode_tp}<span className="block text-xs font-normal text-muted-foreground">{o.bobot ?? 0}%</span></TableHead>)}<TableHead className="text-center">Nilai Akhir</TableHead><TableHead className="text-center">Predikat</TableHead></TableRow></TableHeader><TableBody>{students.map((student, i) => { let weighted = 0; let has = false; for (const o of objectives) { const raw = values[`${student.id}:${o.id}`]; if (raw !== undefined && raw !== "") { weighted += Number(raw) * Number(o.bobot ?? 0); has = true; } } const score = has && totalWeight > 0 ? weighted / totalWeight : null; return <TableRow key={student.id}><TableCell>{i + 1}</TableCell><TableCell><p className="font-medium">{student.name}</p><p className="text-xs text-muted-foreground">{student.nis ?? "—"}</p></TableCell>{objectives.map((o) => <TableCell key={o.id} className="text-center">{values[`${student.id}:${o.id}`] || "—"}</TableCell>)}<TableCell className="text-center font-semibold">{score === null ? "—" : score.toFixed(1)}</TableCell><TableCell className="text-center"><Badge variant={score !== null && score >= 75 ? "default" : "secondary"}>{score === null ? "—" : score >= 90 ? "A" : score >= 80 ? "B" : score >= 75 ? "C" : "D"}</Badge></TableCell></TableRow>; })}</TableBody></Table></div>}<p className="mt-4 text-xs text-muted-foreground">Nilai akhir dihitung berdasarkan bobot komponen. Total bobot saat ini {totalWeight}%.</p></CardContent></Card>;
+  return <Card><CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><CardTitle>{title}</CardTitle><p className="text-sm text-muted-foreground">{subtitle}</p></div><Button variant="outline" disabled={loading || !objectives.length || !students.length} onClick={exportFinalGrades}><Download className="mr-2 h-4 w-4" />Ekspor Nilai Akhir</Button></CardHeader><CardContent>{!objectives.length ? <EmptyState title="Belum ada nilai untuk direkap" detail="Tambahkan komponen dan input nilai terlebih dahulu." /> : <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>No</TableHead><TableHead className="min-w-52">Nama Murid</TableHead>{objectives.map((o) => <TableHead key={o.id} className="text-center">{o.kode_tp}<span className="block text-xs font-normal text-muted-foreground">{o.bobot ?? 0}%</span></TableHead>)}<TableHead className="text-center">Nilai Akhir</TableHead><TableHead className="text-center">Predikat</TableHead></TableRow></TableHeader><TableBody>{students.map((student, i) => { const { score, predicate } = finalGrade(student.id, objectives, values); return <TableRow key={student.id}><TableCell>{i + 1}</TableCell><TableCell><p className="font-medium">{student.name}</p><p className="text-xs text-muted-foreground">{student.nis ?? "—"}</p></TableCell>{objectives.map((o) => <TableCell key={o.id} className="text-center">{values[`${student.id}:${o.id}`] || "—"}</TableCell>)}<TableCell className="text-center font-semibold">{score === null ? "—" : score.toFixed(1)}</TableCell><TableCell className="text-center"><Badge variant={score !== null && score >= 75 ? "default" : "secondary"}>{predicate || "—"}</Badge></TableCell></TableRow>; })}</TableBody></Table></div>}<p className="mt-4 text-xs text-muted-foreground">Nilai akhir dihitung berdasarkan bobot komponen. Total bobot saat ini {totalWeight}%.</p></CardContent></Card>;
 }
